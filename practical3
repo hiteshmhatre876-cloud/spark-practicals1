@@ -1,0 +1,52 @@
+Filtering RDDs and Minimum Temperature by Location
+Aim:To use Apache Spark RDD operations to filter minimum-temperature records from a weather dataset and determine the minimum temperature recorded at each weather station.
+Step 1 – Download and upload the dataset
+Download the raw CSV file 1800.csv (use Raw / Download raw file, not the GitHub web page) from https://github.com/PacktPublishing/Frank-Kanes-Taming-Big-Data-with-Apache-Spark-and-Python/blob/master/1800.csv , then run the upload cell in Colab and select the file.
+
+from google.colab import files 
+uploaded = files.upload()
+
+Step 2 – Prerequisite cell (check environment and start Spark)
+If PySpark is missing in a fresh runtime, first run %pip install pyspark==4.2.0 in a separate cell.
+!java -version import sys 
+import pyspark
+print("Python version:", sys.version) 
+print("PySpark version:", pyspark. version ) 
+from pyspark.sql import SparkSession
+from pyspark import SparkContext 
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version) 
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+Step 3 – Parse each record and read the dataset
+from pyspark import SparkContext 
+sc = SparkContext.getOrCreate()
+
+def parseLine(line):
+fields = line.split(',') 
+stationID = fields[0] 
+entryType = fields[2]
+# Convert tenths of Celsius to Fahrenheit
+temperature = float(fields[3]) * 0.1 * (9.0 / 5.0) + 32.0 
+return (stationID, entryType, temperature)
+
+lines = sc.textFile("file:///content/1800.csv")
+
+textFile() reads the file as an RDD of text lines; parseLine() splits a line and returns the station ID, entry type and temperature in °F.
+
+Step 4 – Filter TMIN records and find the minimum per station
+parsedLines = lines.map(parseLine)
+minTemps = parsedLines.filter(lambda x: x[1] == "TMIN") 
+stationTemps = minTemps.map(lambda x: (x[0], x[2]))
+minTempsByStation = stationTemps.reduceByKey(lambda x, y: min(x, y))
+
+Step 5 – Display the results
+  results = minTempsByStation.collect()
+for station, temperature in sorted(results): 
+print("{}\t{:.2f}F".format(station, temperature))
+
+
