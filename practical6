@@ -1,0 +1,48 @@
+Total Spent by Customer with DataFrames
+
+Aim:To calculate the total amount spent by each customer using Apache Spark DataFrames, by grouping transaction records by customer ID and aggregating the purchase amounts.
+
+Prerequisite cell – check the environment and start Spark
+If PySpark is missing in a fresh runtime, first run %pip install pyspark==4.2.0 in a separate cell.
+
+!java -version import sys import pyspark
+print("Python version:", sys.version) 
+print("PySpark version:", pyspark. version ) 
+from pyspark.sql import SparkSession
+from pyspark import SparkContext 
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version) 
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+Step 1 – Create the transaction DataFrame
+from pyspark.sql import SparkSession 
+from pyspark.sql.functions import sum as _sum, col
+
+spark = SparkSession.builder \
+.appName("TotalSpentByCustomer") \
+.getOrCreate()
+
+# Sample transaction data: customer ID and amount spent
+data = [
+(1,	100.0), (2, 200.0), (1, 50.0),
+(3,	75.0), (2, 125.0), (3, 25.0),
+(1,200.0), (4, 300.0), (2, 50.0)
+]
+columns	= ["customerID", "amount"]
+transactions = spark.createDataFrame(data, columns)
+print("Transaction Data:") 
+transactions.show()
+
+Step 2 – Calculate the total spent by each customer
+totalSpent = transactions.groupBy("customerID").agg(
+  _sum("amount").alias("totalSpent")
+)
+
+Step 3 – Sort in descending order and display
+totalSpent = totalSpent.orderBy(col("totalSpent").desc()) 
+print("Total Spent by Each Customer:")
+totalSpent.show()
