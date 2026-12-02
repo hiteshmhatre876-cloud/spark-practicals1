@@ -1,1 +1,39 @@
+Installing and Starting Apache Spark on Windows
+Aim:
+To install the software required for Apache Spark practicals on a Windows computer (JDK 21, Apache Spark 4.2.0, Python 3.12.10 and PySpark 4.2.0), configure the environment variables, verify each installation, and launch the Spark shell and the PySpark shell.
 
+Code:
+The commands below were run in Command Prompt (cmd) in the order shown. After changing environment variables, Command Prompt was closed and reopened.
+
+Step 1 – Install JDK 21
+Download the JDK 21 Windows x64 Installer from https://www.oracle.com/java/technologies/downloads/ and run it, selecting Next/Install until setup completes.
+
+Step 2 – Verify Java
+java -version
+
+Step 3 – Download and extract Apache Spark
+Download the Spark 4.2.0 package pre-built for Apache Hadoop 3.4 and later from https://spark.apache.org/downloads.html Extract it so that the folder C:\spark-4.2.0-bin-hadoop3 contains the bin and conf folders.
+
+Step 4 – Configure SPARK_HOME and Path
+Open “Edit the system environment variables” → Environment Variables, then:
+
+SPARK_HOME=C:\spark-4.2.0-bin-hadoop3
+Add a new entry to Path:
+%SPARK_HOME%\bin
+
+Step 5 – Check Scala and start the Spark (Scala) shell
+scala -version spark-shell
+:quit
+
+Step 6 – Install Python 3.12.10 and verify Python and pip
+Download python-3.12.10-amd64.exe from https://www.python.org/downloads/release/python-31210/, run it and enable “Add Python to PATH”. Then open a new Command Prompt:
+
+python --version
+python -m pip --version
+
+Step 7 – Install and verify PySpark 4.2.0
+python -m pip install pyspark==4.2.0
+python -c "import pyspark; print(pyspark. version )"
+
+Step 8 – Start and exit the PySpark shell
+pyspark exit()
