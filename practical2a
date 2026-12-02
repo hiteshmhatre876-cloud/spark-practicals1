@@ -1,0 +1,33 @@
+Spark Basics and RDD Interface
+aim: To understand the basics of Apache Spark and the RDD (Resilient Distributed Dataset) interface by creating an RDD, applying transformations and actions, and using persistence/cache operations
+
+Code & Output:
+Environment: Windows 10, Python 3.12.10, Apache Spark 4.2.0, PySpark 4.2.0, Java 21, local mode (local[*]).
+
+Setup – start PySpark
+The Python executable was set explicitly in Command Prompt before starting the shell:
+
+set PYSPARK_PYTHON=C:\Users\Admin\AppData\Local\Programs\Python\Python312\pyth on.exe
+set PYSPARK_DRIVER_PYTHON=C:\Users\Admin\AppData\Local\Programs\Python\Python3 12\python.exe
+pyspark
+PySpark started and showed the Python prompt (>>>), Spark 4.2.0 and the Spark context in local mode
+
+Step 1 – Create an RDD
+from pyspark import SparkContext
+data = [1, 2, 3, 4, 5]
+sc = SparkContext.getOrCreate() 
+rdd = sc.parallelize(data)
+
+getOrCreate() returns the active SparkContext (or creates one); parallelize() turns the Python list into an RDD.
+
+Step 2 – Transformation (map) and action (take)
+squaredRDD = rdd.map(lambda x: x * x) 
+print("SquaredRDD:", squaredRDD.take(5))
+
+Step 3 – Action (reduce)
+result = squaredRDD.reduce(lambda x, y: x + y) 
+print("Result:", result)
+
+Step 4 – Persistence
+squaredRDD.persist() 
+squaredRDD.cache()
