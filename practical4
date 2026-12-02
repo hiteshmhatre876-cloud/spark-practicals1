@@ -1,0 +1,40 @@
+Counting Word Occurrences using flatMap()
+Aim:To count the occurrences of each word in a text dataset using Apache Spark RDD operations, particularly flatMap(), map() and reduceByKey().
+
+Prerequisite cell – check the environment and start Spark
+!java -version 
+import sys 
+import pyspark
+print("Python version:", sys.version) 
+print("PySpark version:", pyspark. version ) 
+from pyspark.sql import SparkSession
+from pyspark import SparkContext 
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version) 
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+Step 1 – Create an RDD from the sample text
+from pyspark import SparkContext 
+sc = SparkContext.getOrCreate()
+
+data = [
+"Apache Spark is fast", 
+"Spark is used for big data",
+"Big data processing with Spark"
+]
+textRDD = sc.parallelize(data)
+
+Steps 2 flatMap(), map() and reduceByKey()
+wordsRDD = textRDD.flatMap(lambda line: line.split()) 
+wordPairsRDD = wordsRDD.map(lambda word: (word.lower(), 1)) 
+wordCountsRDD = wordPairsRDD.reduceByKey(lambda a, b: a + b)
+
+
+Step 3 – Display the result alphabetically
+for word, count in sorted(wordCountsRDD.collect()): 
+print(f"{word}: {count}")
+
