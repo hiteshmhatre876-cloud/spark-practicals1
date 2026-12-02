@@ -1,0 +1,41 @@
+Spark Basics and RDD Interface (Google Colab)
+Aim:To understand the basics of Apache Spark and the Resilient Distributed Dataset (RDD) interface by creating an RDD, performing transformations and actions, calculating the sum of squared numbers, and demonstrating RDD caching.
+
+Code and Output:
+Platform: Google Colab (open https://colab.research.google.com/ and create a new notebook). No external dataset is required.
+Prerequisite cell – check the environment and start Spark
+
+!java -version 
+import sys 
+import pyspark
+print("Python version:", sys.version) 
+print("PySpark version:", pyspark. version )
+from pyspark.sql import SparkSession
+from pyspark import SparkContext 
+spark = SparkSession.builder \
+.appName("SparkPracticals") \
+.getOrCreate()
+sc = spark.sparkContext
+print("Spark version:", spark.version) 
+print("Scala version:",
+spark._jvm.scala.util.Properties.versionNumberString())
+
+If PySpark is not installed, run %pip install pyspark==4.2.0 in a separate cell first.
+
+Step 1 – Create an RDD
+data = [1, 2, 3, 4, 5]
+rdd = sc.parallelize(data)
+print("RDD elements:", rdd.collect())
+
+Step 2 – Apply map() to square each element
+squaredRDD = rdd.map(lambda x: x * x)
+print("Squared RDD:", squaredRDD.collect())
+
+Step 3 – Calculate the sum using reduce()
+result = squaredRDD.reduce(lambda x, y: x + y) 
+print("Sum of squared numbers:", result)
+
+Step 4 – Cache the RDD
+squaredRDD.cache()
+print("Cached RDD:", squaredRDD.collect()) 
+print("Is cached:", squaredRDD.is_cached)
