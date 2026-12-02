@@ -1,0 +1,65 @@
+Executing SQL Commands and SQL-Style Functions on a DataFrame
+
+Aim:
+To create a Spark DataFrame, execute SQL commands through a temporary SQL view, and apply SQL-style DataFrame functions to filter, group, sort and summarize data.
+
+Step 1 – Create the DataFrame
+from pyspark.sql import SparkSession
+from pyspark.sql.functions import col, avg, max, min, count 
+spark = 
+SparkSession.builder.appName("DataFrameSQLPractical").getOrCreate()
+
+data = [
+(1,	"Asha",	"IT",	50000),
+(2,	"Ravi",	"HR",	42000),
+(3,	"Neha",	"IT",	60000),
+(4, "Amit", "Finance", 55000),
+(5, "Priya", "HR", 45000),
+(6, "Karan", "Finance", 65000)
+]
+columns = ["id", "name", "department", "salary"]
+
+df = spark.createDataFrame(data, columns)
+print("Original DataFrame:")
+df.show()
+
+Step 2 – Register a temporary view and filter with SQL
+
+df.createOrReplaceTempView("employees")
+
+print("Employees with salary greater than 45000:") 
+spark.sql("""
+SELECT name, department, salary
+FROM employees
+WHERE salary > 45000 
+ORDER BY salary DESC 
+""").show()
+
+Step 3 – Group and aggregate with SQL
+print("Average salary by department using SQL:") 
+spark.sql("""
+SELECT department,
+COUNT(*) AS employee_count, 
+ROUND(AVG(salary), 2) AS average_salary
+FROM employees 
+GROUP BY department
+ORDER BY average_salary DESC 
+""").show()
+
+Step 4 – Filter and select with DataFrame functions
+print("Employees in the IT department:") 
+df.filter(col("department") == "IT").select(
+"name", "salary"
+).show()
+
+Step 5 – Summarize with groupBy().agg()
+print("Salary summary by department using DataFrame functions:") 
+df.groupBy("department").agg(
+count("*").alias("employee_count"), 
+avg("salary").alias("average_salary"), 
+min("salary").alias("minimum_salary"), 
+max("salary").alias("maximum_salary")
+).orderBy(col("average_salary").desc()).show()
+
+
+
